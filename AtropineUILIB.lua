@@ -1802,14 +1802,31 @@ end
 function UI:Section(parent, text, order)
     local frame = resolveParent(parent)
     order = autoOrder(frame, order)
+
+    -- wrapper: trzyma naglowek + kontener na kontrolki razem, zeby nic nie nachodzilo
+    local container = Instance.new("Frame")
+    container.Name = "Section_" .. text
+    container.LayoutOrder = order
+    container.Size = UDim2.new(1, 0, 0, 0)
+    container.AutomaticSize = Enum.AutomaticSize.Y
+    container.BackgroundTransparency = 1
+    container.BorderSizePixel = 0
+    container.ZIndex = 3
+    container.Parent = frame
+
+    local containerLayout = Instance.new("UIListLayout")
+    containerLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    containerLayout.Padding = UDim.new(0, 4)
+    containerLayout.Parent = container
+
     local holder = Instance.new("Frame")
-    holder.Name = "Section_" .. text
-    holder.LayoutOrder = order
+    holder.Name = "Header"
+    holder.LayoutOrder = 0
     holder.Size = UDim2.new(1, 0, 0, 24)
     holder.BackgroundTransparency = 1
     holder.BorderSizePixel = 0
     holder.ZIndex = 3
-    holder.Parent = frame
+    holder.Parent = container
 
     local dot = Instance.new("Frame")
     dot.AnchorPoint = Vector2.new(0, 0.5)
@@ -1846,12 +1863,28 @@ function UI:Section(parent, text, order)
     line.ZIndex = 4
     line.Parent = holder
 
+    -- tutaj lądują kontrolki
+    local content = Instance.new("Frame")
+    content.Name = "Content"
+    content.LayoutOrder = 1
+    content.Size = UDim2.new(1, 0, 0, 0)
+    content.AutomaticSize = Enum.AutomaticSize.Y
+    content.BackgroundTransparency = 1
+    content.BorderSizePixel = 0
+    content.ZIndex = 3
+    content.Parent = container
+
+    local contentLayout = Instance.new("UIListLayout")
+    contentLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    contentLayout.Padding = UDim.new(0, 4)
+    contentLayout.Parent = content
+
     onRepaint(function()
         dot.BackgroundColor3 = COLORS.section
         label.TextColor3 = COLORS.section
         line.BackgroundColor3 = COLORS.border
     end)
-    return holder
+    return { Header = holder, Content = content, Frame = container }
 end
 
 -- ------------------------------------------------------------------ GROUP
